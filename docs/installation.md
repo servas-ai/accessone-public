@@ -1,0 +1,79 @@
+# Installation
+
+The first signed `v0.1.0` release is pending. Do not run unsigned draft binaries.
+The release operator publishes the assets after signature and content checks.
+
+## Platforms
+
+| Operating system | Architecture | Release asset |
+| --- | --- | --- |
+| Linux | x86-64 | `access-linux-amd64` |
+| Linux | ARM64 | `access-linux-arm64` |
+| macOS | Intel | `access-darwin-amd64` |
+| macOS | Apple silicon | `access-darwin-arm64` |
+| Windows | x86-64 | `access-windows-amd64.exe` |
+
+A binary being available for a platform does not establish that every feature is
+supported there. Protected unattended enrollment requires the separately installed
+Linux broker. The existing agent credential store is validated on Linux; do not
+assume equivalent credential isolation on Windows or macOS.
+
+## Terminal installers
+
+Prerequisites: OpenSSL 3 on PATH for Ed25519 verification, plus `curl` and
+standard Unix utilities on Linux/macOS. On macOS, install `openssl@3` with
+Homebrew and add its `bin` directory to PATH. Windows requires PowerShell 5.1+
+and OpenSSL 3 on PATH. The installer stops if verification is unavailable.
+
+Once the signed release is public, install on Linux or macOS:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.sh | sh
+access version
+```
+
+On Windows PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.ps1 | iex
+access version
+```
+
+The expected initial version is `v0.1.0`. POSIX options include `--version`,
+`--bin-dir` and explicit `--replace`; `ACCESS_VERSION` may select the version.
+For PowerShell, use `ACCESS_VERSION`, `ACCESS_INSTALL_DIR` and explicit
+`ACCESS_REPLACE=1`. The default Windows location is
+`%LOCALAPPDATA%\Programs\access\access.exe`; reopen the terminal for PATH.
+Existing targets are never overwritten without the replacement option.
+The installers do not execute the downloaded binary. Follow the installer output for the
+installation directory and PATH. Review a downloaded installer before executing
+it if your organization's policy requires that. No GitHub account is needed.
+
+## Verification
+
+The installer must authenticate the exact bytes of `SHA256SUMS` against the
+pinned Ed25519 [public key](../keys/README.md), then compare the binary's SHA-256
+against that authenticated file and verify the signed `VERSION` equals the requested release. A missing signature, unknown key or checksum
+mismatch must stop installation. Never bypass verification to resolve a failed
+install. The signature is Base64 of raw Ed25519 bytes, not OpenPGP.
+
+Managed devices may require platform code signing under their own policy. These
+terminal releases have no Windows Authenticode certificate or Apple notarization.
+Consult your administrator if execution is blocked; do not disable device policy.
+
+## Updates and login
+
+`access update` uses authenticated `https://cli.servas.ai` distribution. It needs
+the separate `servas-cli` project role `cli-user`. An AccessOne agent session is
+not a ZITADEL update credential. The human uses `access login --update-only --human`; an agent never runs it.
+See [configuration](configuration.md) for the explicit agent token-file path
+and `ACCESSONE_NO_AUTO_UPDATE=1` background-disable setting.
+
+The installer provides only the client. It does not provision tenant membership,
+roles, a Linux enrollment broker or human sign-in configuration. Your AccessOne
+administrator supplies those setup details. Continue with [usage](usage.md).
+
+Windows custom installation directories must be beneath `LOCALAPPDATA`. Existing
+directory ancestors and targets must have a trusted owner and allow writes only
+to the current user, SYSTEM or Administrators; shared writable paths are refused.
+The private staged binary is hashed again before the atomic installation.

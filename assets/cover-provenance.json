@@ -1,0 +1,50 @@
+{
+  "status": "complete",
+  "files": {
+    "assets/cover.png": {
+      "size": "1600x900",
+      "sha256": "2716d3489bcdbaf938b2cf17858d681f029ab0359c5ba4f39dd57e72f51ce3de"
+    },
+    "assets/social-preview.png": {
+      "size": "1280x640",
+      "sha256": "606cdc34540ecc2aa6c135603910ac09a1993aebdecbd9eca4e74cdf14200d20"
+    }
+  },
+  "artwork": {
+    "sha256_original": "bf71bef4c0f88bfde0cc1eecd1e9bfa824a052ac95de1a8e2b57f8941cdebda6",
+    "pixel_size": {
+      "width": 1536,
+      "height": 1024
+    },
+    "generator": "ChatGPT web (image generation) through an explicitly authorized own bcli profile",
+    "generated_at": "2026-11-30",
+    "downloaded_at": "2026-11-30T15:31:57.070750+00:00",
+    "brand": "servas",
+    "rules": "Semantic Glass Cover — Standard v2",
+    "prompt_file": "cover-prompt.txt",
+    "prompt": "Generate one image in landscape format (3:2, widest landscape size available). Do not ask questions; generate the image directly.\n\nA premium editorial 3D glass sculpture about one trusted access point connecting humans and AI agents. Main object: one substantial freestanding doorway made of thick clear and frosted glass, with a recognizable large glass key and a softly glowing central keyhole. Two small human-shaped glass bust tokens and two round glass agent tokens sit around the door; each agent disc has a simple abstract emblem, one a radiating spark and one an interlaced geometric knot. Thin tangerine glowing glass cables visibly connect the human tokens and agent tokens to the single central doorway. The cables should make the shared central access point immediately understandable, without labels or text. The structure feels calm, open and trustworthy, with a deliberate physical arrangement rather than a dense network.\n\nStyle: Semantic Glass Cover v2, servas glass cover style. Thick clear glass and softly frosted glass, physical refraction, substantial glass thickness, beveled edges, soft studio daylight and subtle contact shadows. Seamless white or very pale warm white background. Use warm tangerine orange around #F98D4A for selected glass volumes, glowing cables and internal reflections, balanced with transparent and white surfaces. The complete sculpture group sits on the right two thirds and lower portion of the frame; keep the left third and top quarter calm and empty for typography added later. Keep all objects inside the frame. No text, letters, numbers, words, brand logos, watermark, icon rail or collage. Do not render lettering.\n\nPost-generation composition is separate: servas.ai logo, kicker ACCESS & APPROVAL, product name AccessOne and subtitle One access for humans and agents are typeset on the left in Aspekta using the authentic servas brand assets. Final cover 1600x900; social preview 1280x640. Do not generate those words in the image.\n"
+  },
+  "brand_source": {
+    "repository": "servas-ai/pdfcli",
+    "commit": "f9938addb591092cbd42b0c48878aa0e41d28eb4",
+    "rules_file": "assets/cover/COVER-PROMPTS.md",
+    "rules_sha256": "b397794f68834b197f1c914daa66f3ab8d0fad7487c5d746a0a7450441fb3cb1",
+    "font_file": "assets/brands/servas/fonts/Aspekta-450.ttf",
+    "font_sha256": "3d0eda2f96d5d739a5536079f2ba4aad903a865afd51cd6c7ba5bbb8821713c9",
+    "logo_file": "assets/brands/servas/logo/servas-logo-dark.svg",
+    "logo_sha256": "08be2408874a16a38f4f3d039fc9b28038036035b81e3bb17dcb5b2e6309d271",
+    "accent": "#F98D4A",
+    "paper": "#F8F4F0"
+  },
+  "composition": "Original generated artwork is multiplied onto warm paper and softly faded at its outer edges. Authentic servas.ai SVG logo and separately typeset Aspekta text are composed on the left. No generated typography is used. All symbols remain inside both final frames.",
+  "text": {
+    "kicker": "ACCESS & APPROVAL",
+    "title": "AccessOne",
+    "subtitle": "One access for humans and agents."
+  },
+  "review": {
+    "date": "2026-11-30",
+    "method": "Both final PNGs inspected visually at their actual pixel sizes; original generated artwork inspected separately.",
+    "result": "Readable product motif; legible separate typography; correct logo and brand colors; no unintended clipping or generated text."
+  }
+}
