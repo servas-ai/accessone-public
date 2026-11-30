@@ -76,6 +76,9 @@ and `clients`. Read each command's `--help`; visibility and mutation authority a
 checked by the server. Agents relay human administration commands to the human.
 Never place secret values in command-line arguments.
 
+See [applications](apps.md) for the human-only app register introduced in the
+prepared v0.2.0 candidate, including exact callback review and import limits.
+
 ## Updates
 
 ```sh

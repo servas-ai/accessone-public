@@ -16,23 +16,25 @@ shows identity and access requests, and lets authorized humans decide requests.
 Your account, tenant membership and granted roles determine what you can do.
 Downloading a binary does not grant access.
 
-**First public release pending.** Version `v0.1.0` is being prepared. Installation
-and update acceptance require the operator to sign and publish the release.
-The instructions below become usable after that signed release is available.
-No production acceptance is claimed by this documentation.
+**Signed publication pending.** The app-administration candidate is `v0.2.0`.
+Its [release notes](release-notes/v0.2.0.md) describe the prepared scope; signing,
+publication and personal acceptance still require the release operator.
+Select `v0.2.0` explicitly after its signed assets appear on the release page.
+The installer default remains `v0.1.0`; no production acceptance is claimed.
 
 ## Install from your terminal
 
 Linux and macOS:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.sh | sh -s -- --version v0.2.0
 access version
 ```
 
 Windows PowerShell:
 
 ```powershell
+$env:ACCESS_VERSION = 'v0.2.0'
 irm https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.ps1 | iex
 access version
 ```
@@ -68,6 +70,7 @@ read human credentials or approve their own requests. See [agents](docs/agents.m
 | --- | --- |
 | [Installation](docs/installation.md) | Signed terminal installation and supported assets |
 | [Usage](docs/usage.md) | Login, requests, decisions and agent operations |
+| [Applications](docs/apps.md) | Human app-register administration and exact callback approval |
 | [Agents](docs/agents.md) | Enrollment, response handling and trust boundaries |
 | [Configuration](docs/configuration.md) | Tenant, credential storage and update settings |
 | [Security](docs/security.md) | Roles, verification, revocation and platform limits |
