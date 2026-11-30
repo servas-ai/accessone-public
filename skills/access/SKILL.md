@@ -59,7 +59,13 @@ Agents can read their own path with `access quota show` using the normal stored 
 For bulk tool work, `access sdk pull` writes the permission-aware JavaScript SDK into
 `.accessone/sdk` (read only `sdk.d.ts`) and `access sdk run -- node script.mjs` runs a
 script with a private token file; see the installed `access sdk --help`.
-Only the human administrator changes limits or memberships; agents relay those commands. The server decision routes and Go
+Only the human administrator changes limits or memberships; agents relay those commands.
+`access apps --help` documents application add/list/show/update/disable/enable,
+secret rotation, roles and read-only ZITADEL import. Every apps command requires
+the separate human platform-administrator login; agents relay these commands and
+never use human credentials. Add/rotate-secret can show a new client secret once;
+never capture that output in tickets, chat or logs. App login permission and
+portal selection come from the runtime register, without deployment patches. The server decision routes and Go
 SDK are available after configuration by the service administrator. Do not treat a running
 server or a successful health check as permission to perform an action.
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.2.0 — prepared, awaiting signed publication
+
+- Human-only application list/show/import, configuration, roles and disable/enable.
+- Explicit login eligibility and portal selection from the app register.
+- Exact callback review before enabling imported clients. Import does not enable them.
+- Tool-server identities use the separate JWT service-registration workflow;
+  the legacy `apps add --type machine` path is not a tool-server onboarding path.
+
+Signed publication and personal acceptance remain pending. See [applications](docs/apps.md).
+
 ## v0.1.0 — prepared, awaiting signed publication
 
 - Public terminal distribution of the `access` CLI for Linux amd64/arm64,
