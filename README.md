@@ -8,7 +8,7 @@
 <img alt="License: proprietary binaries" src="https://img.shields.io/badge/license-proprietary%20binaries-555">
 <a href="docs/agents.md"><img alt="Agent documentation" src="https://img.shields.io/badge/agent%20docs-Claude%20Code%20%7C%20Codex-111"></a>
 </p>
-<p align="center"><a href="docs/installation.md">Install</a> · <a href="docs/usage.md">Usage</a> · <a href="docs/agents.md">Agents</a> · <a href="docs/configuration.md">Configuration</a> · <a href="docs/security.md">Security</a> · <a href="docs/troubleshooting.md">Troubleshooting</a></p>
+<p align="center"><a href="docs/installation.md">Install</a> · <a href="docs/admin-handbook.md">Admin handbook</a> · <a href="docs/usage.md">Usage</a> · <a href="docs/agents.md">Agents</a> · <a href="docs/configuration.md">Configuration</a> · <a href="docs/security.md">Security</a> · <a href="docs/troubleshooting.md">Troubleshooting</a></p>
 
 AccessOne connects a human's identity, an agent acting on their behalf and the
 permissions for a tool operation. The `access` CLI signs people in, enrolls agents,
@@ -69,6 +69,7 @@ read human credentials or approve their own requests. See [agents](docs/agents.m
 | Guide | Purpose |
 | --- | --- |
 | [Installation](docs/installation.md) | Signed terminal installation and supported assets |
+| [Administrator handbook](docs/admin-handbook.md) | Run AccessOne from the CLI: approvals, apps, quotas, secrets, troubleshooting |
 | [Usage](docs/usage.md) | Login, requests, decisions and agent operations |
 | [Applications](docs/apps.md) | Human app-register administration and exact callback approval |
 | [Agents](docs/agents.md) | Enrollment, response handling and trust boundaries |
