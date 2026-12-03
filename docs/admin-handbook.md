@@ -1,6 +1,6 @@
 # Administrator handbook
 
-Run AccessOne from the `access` CLI, front to back. Short, task by task.
+Run synclog.in from the `access` CLI, front to back. Short, task by task.
 Written for `access` v0.2.0. Check yours with `access version`.
 
 Rules that never change:
@@ -234,7 +234,7 @@ land in shell history.
 
 | You want | Reality | Why |
 | --- | --- | --- |
-| Create a user / send an invite | Do it in ZITADEL, give the `access.member` grant, then `access members add` | AccessOne does not write to the identity provider |
+| Create a user / send an invite | Do it in ZITADEL, give the `access.member` grant, then `access members add` | synclog.in does not write to the identity provider |
 | Delete an app, team, tenant, member, agent | Not possible. Use `apps disable`, `members disable`, `tenants suspend`, `agents revoke` | Audit trail and safe recovery; no destructive command exists |
 | Read a secret back | Not possible | Secrets are write-only by design |
 | Show an app secret again | Not possible; `rotate-secret` issues a new one | Shown once |
@@ -268,7 +268,7 @@ access login --update-only --human   # separate login for downloads (role cli-us
 ```
 
 - Updates come from `https://cli.servas.ai` and are verified (SHA-256 and
-  Ed25519). The update login is separate from AccessOne.
+  Ed25519). The update login is separate from synclog.in.
 - Update returns 401: run the update login above.
 - Automatic checks run at most once a day. Turn off with
   `ACCESSONE_NO_AUTO_UPDATE=1`. `dev` builds never self-update.
