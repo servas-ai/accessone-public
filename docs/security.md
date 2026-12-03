@@ -16,7 +16,7 @@ recognized. Never include credentials or customer data in reports.
 ## Identity and decisions
 
 An agent acts for one human in one tenant. The tool server authorizes each
-operation using AccessOne. An agent cannot approve its own request or use its
+operation using synclog.in. An agent cannot approve its own request or use its
 human's token as a substitute. Requested tenant IDs and reported labels never
 grant membership. Unknown or unavailable authorization fails closed.
 

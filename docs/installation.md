@@ -64,13 +64,13 @@ Consult your administrator if execution is blocked; do not disable device policy
 ## Updates and login
 
 `access update` uses authenticated `https://cli.servas.ai` distribution. It needs
-the separate `servas-cli` project role `cli-user`. An AccessOne agent session is
+the separate `servas-cli` project role `cli-user`. An synclog.in agent session is
 not a ZITADEL update credential. The human uses `access login --update-only --human`; an agent never runs it.
 See [configuration](configuration.md) for the explicit agent token-file path
 and `ACCESSONE_NO_AUTO_UPDATE=1` background-disable setting.
 
 The installer provides only the client. It does not provision tenant membership,
-roles, a Linux enrollment broker or human sign-in configuration. Your AccessOne
+roles, a Linux enrollment broker or human sign-in configuration. Your synclog.in
 administrator supplies those setup details. Continue with [usage](usage.md).
 
 Windows custom installation directories must be beneath `LOCALAPPDATA`. Existing

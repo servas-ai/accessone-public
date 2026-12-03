@@ -1,12 +1,12 @@
 ---
 name: access
-description: Use AccessOne for human-backed agent login, permissions and approval workflows (Anmeldung, Rechte, Freigabe). Read the installed guide for command and security boundaries.
+description: Use synclog.in for human-backed agent login, permissions and approval workflows (Anmeldung, Rechte, Freigabe). Read the installed guide for command and security boundaries.
 ---
 <!-- managed by access -->
 
-# AccessOne
+# synclog.in
 
-Run `access guide` before your first AccessOne call: it says what to do for every
+Run `access guide` before your first synclog.in call: it says what to do for every
 response code. `access --help` lists the commands of the installed binary.
 Prefer `--json` for machine output.
 
@@ -87,7 +87,7 @@ Never ask for a password, token or private key in a chat or issue.
 A tool's denial returns immediately and says
 `Nothing was executed.`. Give any `human_command` to the human and wait for the
 human to perform it. An agent must never approve its own request or bypass a
-failed AccessOne check. An agent always acts on behalf of one human in one tenant.
+failed synclog.in check. An agent always acts on behalf of one human in one tenant.
 
 This file is the managed skill source. Release builds check for updates from
 https://cli.servas.ai at most once a day in the background. `dev`/dirty builds
@@ -96,10 +96,10 @@ never update. Set `ACCESSONE_NO_AUTO_UPDATE=1` to disable background updates.
 previous installation. Signature and checksum verification precede replacement.
 Only an existing skill marked `<!-- managed by access -->` is refreshed.
 
-Update login is separate from AccessOne permissions. Only the human runs
+Update login is separate from synclog.in permissions. Only the human runs
 `access login --update-only --human` in their own terminal (ZITADEL project
 `servas-cli`, role `cli-user`). An agent may use an explicitly configured owned
 0600 `ACCESSONE_UPDATE_TOKEN_FILE` with a clidist token provisioned by its
-credential mechanism; never copy a human token or use an AccessOne agent JWT.
+credential mechanism; never copy a human token or use an synclog.in agent JWT.
 A rejected explicit token file never falls back to human credentials. Relay
 update `auth_required` to the human; do not start a human login yourself.

@@ -5,17 +5,17 @@ The service endpoint is `https://access.servas.ai`; sign-in uses
 project grants and client configuration. Public IDs identify configuration;
 they never confer permission.
 
-## AccessOne
+## synclog.in
 
 | Setting | Purpose |
 | --- | --- |
-| `ACCESSONE_URL` or `--server` | AccessOne base URL |
+| `ACCESSONE_URL` or `--server` | synclog.in base URL |
 | `ACCESSONE_TENANT` or `--tenant` | Acting tenant selector, not an authorization grant |
 | `ACCESSONE_AGENT` | Reported agent label; labels do not prove identity |
 | `ACCESSONE_CONFIG_DIR` | Agent store root; default under `$XDG_CONFIG_HOME/accessone` or `~/.config/accessone` |
 | `ACCESSONE_HUMAN_TOKEN_FILE` | Absolute path of the separate human credential file |
 | `ACCESSONE_ZITADEL_DEVICE_CLIENT_ID` | Administrator-supplied native public OIDC client ID for human login |
-| `ACCESSONE_ZITADEL_PROJECT_ID` | Administrator-supplied AccessOne project ID for human login |
+| `ACCESSONE_ZITADEL_PROJECT_ID` | Administrator-supplied synclog.in project ID for human login |
 | `ACCESSONE_ZITADEL_ISSUER` | Trusted issuer; default `https://auth.servas.ai` |
 
 A human configures their own account, for example:
@@ -44,7 +44,7 @@ agent commands. See the installed help.
 
 | Permission | What it enables |
 | --- | --- |
-| AccessOne project `access.member` for the target organization | Admission to the active tenant's normal member login; no automatic administrator privilege |
+| synclog.in project `access.member` for the target organization | Admission to the active tenant's normal member login; no automatic administrator privilege |
 | Sponsoring human and their enrolled agent | The human's permitted tool operations, subject to catalog policy, quota and approval |
 | Human owner or tenant administrator | Authorized request decisions and agent management within server-enforced scope |
 | Human tenant/platform administrator | Membership, quota or reviewed capability administration as permitted by the ledger |
@@ -59,7 +59,7 @@ with `act` cannot perform human decisions.
 
 The release CLI checks at most once a day in the background. Updates come from
 `https://cli.servas.ai` and require the separate ZITADEL `servas-cli` login with
-`cli-user`. AccessOne's agent JWT is not that update credential.
+`cli-user`. synclog.in's agent JWT is not that update credential.
 A downloaded version must pass SHA-256 and Ed25519 verification with the pinned
 release key before atomic replacement. Automatic updates never downgrade.
 `dev` builds never self-update. `access update --rollback` explicitly restores
@@ -75,14 +75,14 @@ access login --update-only --human
 This uses PKCE and a loopback callback on `127.0.0.1:18007`. Open its displayed
 URL manually in the human browser. Private update tokens, including a refresh
 token, are stored under `~/.config/accessone/update-auth.json`; they are separate
-from AccessOne agent state and the short-lived human decision token.
+from synclog.in agent state and the short-lived human decision token.
 
 An agent may instead use `ACCESSONE_UPDATE_TOKEN_FILE`, an absolute path to an
 owned regular 0600 file containing a short-lived clidist-audience bearer token
 provisioned through its authorized credential mechanism. Never place the token
 in command arguments or output, and never copy a human's token for this purpose.
 When configured, the agent path fails closed; no browser or human-token fallback
-occurs. An AccessOne agent JWT cannot replace a clidist token. If no appropriate
+occurs. An synclog.in agent JWT cannot replace a clidist token. If no appropriate
 update credential is available, report `auth_required` and relay the human
 update-login command; do not execute that command as an agent.
 

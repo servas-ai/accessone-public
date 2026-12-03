@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Original AccessOne Windows x64 installer (PowerShell 5.1 or newer).
+# Original synclog.in Windows x64 installer (PowerShell 5.1 or newer).
 # Requires OpenSSL 3 on PATH for native Ed25519 verification.
 # irm https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.ps1 | iex
 & {
