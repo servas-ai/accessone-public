@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/cover.png" alt="AccessOne — one access for humans and agents" width="100%"></p>
+<p align="center"><img src="assets/cover.svg" alt="synclog.in — one access for humans and agents" width="100%"></p>
 
-<h1 align="center">AccessOne · access</h1>
+<h1 align="center">synclog.in · access</h1>
 <p align="center"><strong>Human-backed access and approval for people and AI agents.</strong></p>
 <p align="center">
 <img alt="Release status: awaiting first signed release" src="https://img.shields.io/badge/status-awaiting%20signed%20release-d99b28">
@@ -10,7 +10,7 @@
 </p>
 <p align="center"><a href="docs/installation.md">Install</a> · <a href="docs/admin-handbook.md">Admin handbook</a> · <a href="docs/usage.md">Usage</a> · <a href="docs/agents.md">Agents</a> · <a href="docs/configuration.md">Configuration</a> · <a href="docs/security.md">Security</a> · <a href="docs/troubleshooting.md">Troubleshooting</a></p>
 
-AccessOne connects a human's identity, an agent acting on their behalf and the
+synclog.in connects a human's identity, an agent acting on their behalf and the
 permissions for a tool operation. The `access` CLI signs people in, enrolls agents,
 shows identity and access requests, and lets authorized humans decide requests.
 Your account, tenant membership and granted roles determine what you can do.
@@ -69,7 +69,7 @@ read human credentials or approve their own requests. See [agents](docs/agents.m
 | Guide | Purpose |
 | --- | --- |
 | [Installation](docs/installation.md) | Signed terminal installation and supported assets |
-| [Administrator handbook](docs/admin-handbook.md) | Run AccessOne from the CLI: approvals, apps, quotas, secrets, troubleshooting |
+| [Administrator handbook](docs/admin-handbook.md) | Run synclog.in from the CLI: approvals, apps, quotas, secrets, troubleshooting |
 | [Usage](docs/usage.md) | Login, requests, decisions and agent operations |
 | [Applications](docs/apps.md) | Human app-register administration and exact callback approval |
 | [Agents](docs/agents.md) | Enrollment, response handling and trust boundaries |
