@@ -6,9 +6,9 @@ It excludes private design and server deployment references. Source code,
 server web assets, development fixtures and test executables are not distributed
 in this public repository.
 
-## AccessOne and release implementation
+## synclog.in and release implementation
 
-Original AccessOne CLI and SDK implementation is authored for servas.ai under
+Original synclog.in CLI and SDK implementation is authored for servas.ai under
 Apache-2.0. The Apache-2.0 text is retained at [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt).
 The updater follows the existing servas.ai CLI distribution design: signed
 SHA-256 checksums, an Ed25519 verification key, PKCE update login and atomic
@@ -37,7 +37,7 @@ No signing private key is included.
 ## Documentation and marks
 
 Documentation, examples and agent skills in this repository are provided for
-using AccessOne under the permissions in LICENSE. Product and vendor names
+using synclog.in under the permissions in LICENSE. Product and vendor names
 remain trademarks of their respective owners. Their appearance does not imply
 partnership or endorsement.
 
