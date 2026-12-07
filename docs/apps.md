@@ -1,17 +1,17 @@
 # Applications
 
-`access apps` requires a separately signed-in human platform administrator.
+`synclogin apps` requires a separately signed-in human platform administrator.
 Agents relay these commands to that person and never load human credentials.
 Use [configuration](configuration.md) to set the service, tenant and public
 client/project identifiers. Then run the commands in your own human terminal:
 
 ```sh
-access version --json
-access apps --help
-access login --human
-access apps import --json
-access apps list --limit 1000 --json
-access apps show APP --json
+synclogin version --json
+synclogin apps --help
+synclogin login --human
+synclogin apps import --json
+synclogin apps list --limit 1000 --json
+synclogin apps show APP --json
 ```
 
 Use the exact APP registry ID returned by list/show. Follow any cursor to inspect
@@ -24,7 +24,7 @@ requesting login eligibility does not authorize broader redirects. Preserve
 unspecified callback and role fields by omitting those flags.
 
 ```sh
-access apps update APP --revision CURRENT_REVISION --login-enabled=true --json
+synclogin apps update APP --revision CURRENT_REVISION --login-enabled=true --json
 ```
 
 Portal selection is an explicit additional choice for a previously approved web
@@ -34,8 +34,8 @@ The login reader must be activated for the approved register by the service
 operator before this completes a live login cutover.
 
 ```sh
-access apps disable APP --json
-access apps show APP --json
+synclogin apps disable APP --json
+synclogin apps show APP --json
 ```
 
 Disable prevents new login use; already issued sessions and tokens retain their
