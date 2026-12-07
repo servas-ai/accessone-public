@@ -1,17 +1,41 @@
 # Installation
 
-The first signed `v0.1.0` release is pending. Do not run unsigned draft binaries.
-The release operator publishes the assets after signature and content checks.
+The CLI is named `synclogin`. The legacy `access` transition alias prints a
+migration notice to stderr; use `synclogin` in scripts. Existing `ACCESSONE_*`
+variables, credentials and state paths are unchanged. `sl` is an optional user
+shell alias (`alias sl=synclogin`), not an installed command.
+
+`v0.10.1` is the first signed `synclogin` release. Do not run unsigned draft binaries.
+
+## Upgrading from access
+
+`access update` in v0.9.x or older only accepts `access-*` assets and therefore
+cannot switch to the renamed `synclogin-*` assets. Run the installer once more
+with explicit replacement; it verifies the signed release, installs `synclogin`
+and keeps `access` as a transition alias:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.sh | sh -s -- --version v0.10.1 --replace
+```
+
+```powershell
+$env:ACCESS_VERSION = 'v0.10.1'; $env:ACCESS_REPLACE = '1'
+irm https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.ps1 | iex
+```
+
+Credentials and state are kept. Afterwards `synclogin update` works as before.
+On Windows the installer requires OpenSSL 3 on `PATH` (for example the
+"Win64 OpenSSL Light" package); a fresh Windows 11 does not ship it.
 
 ## Platforms
 
 | Operating system | Architecture | Release asset |
 | --- | --- | --- |
-| Linux | x86-64 | `access-linux-amd64` |
-| Linux | ARM64 | `access-linux-arm64` |
-| macOS | Intel | `access-darwin-amd64` |
-| macOS | Apple silicon | `access-darwin-arm64` |
-| Windows | x86-64 | `access-windows-amd64.exe` |
+| Linux | x86-64 | `synclogin-linux-amd64` |
+| Linux | ARM64 | `synclogin-linux-arm64` |
+| macOS | Intel | `synclogin-darwin-amd64` |
+| macOS | Apple silicon | `synclogin-darwin-arm64` |
+| Windows | x86-64 | `synclogin-windows-amd64.exe` |
 
 A binary being available for a platform does not establish that every feature is
 supported there. Protected unattended enrollment requires the separately installed
@@ -29,21 +53,25 @@ Once the signed release is public, install on Linux or macOS:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.sh | sh
-access version
+synclogin version
 ```
 
 On Windows PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.ps1 | iex
-access version
+synclogin version
 ```
 
-The expected initial version is `v0.1.0`. POSIX options include `--version`,
+The expected initial version is `v0.10.1`. POSIX options include `--version`,
 `--bin-dir` and explicit `--replace`; `ACCESS_VERSION` may select the version.
 For PowerShell, use `ACCESS_VERSION`, `ACCESS_INSTALL_DIR` and explicit
 `ACCESS_REPLACE=1`. The default Windows location is
-`%LOCALAPPDATA%\Programs\access\access.exe`; reopen the terminal for PATH.
+`%LOCALAPPDATA%\Programs\access\synclogin.exe`; reopen the terminal for PATH.
+Linux/macOS install `~/.local/bin/synclogin` and create an `access` symlink.
+Windows keeps `Programs\access` as its default directory and creates `access.exe`
+as a hardlink to `synclogin.exe`; Developer Mode and extra link privileges are
+not required.
 Existing targets are never overwritten without the replacement option.
 The installers do not execute the downloaded binary. Follow the installer output for the
 installation directory and PATH. Review a downloaded installer before executing
@@ -63,9 +91,9 @@ Consult your administrator if execution is blocked; do not disable device policy
 
 ## Updates and login
 
-`access update` uses authenticated `https://cli.servas.ai` distribution. It needs
+`synclogin update` uses authenticated `https://cli.servas.ai` distribution. It needs
 the separate `servas-cli` project role `cli-user`. An AccessOne agent session is
-not a ZITADEL update credential. The human uses `access login --update-only --human`; an agent never runs it.
+not a ZITADEL update credential. The human uses `synclogin login --update-only --human`; an agent never runs it.
 See [configuration](configuration.md) for the explicit agent token-file path
 and `ACCESSONE_NO_AUTO_UPDATE=1` background-disable setting.
 

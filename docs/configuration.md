@@ -26,7 +26,7 @@ export ACCESSONE_TENANT='tnt_YOUR_ORGANIZATION_ID'
 export ACCESSONE_ZITADEL_DEVICE_CLIENT_ID='YOUR_PUBLIC_CLIENT_ID'
 export ACCESSONE_ZITADEL_PROJECT_ID='YOUR_PUBLIC_PROJECT_ID'
 export ACCESSONE_HUMAN_TOKEN_FILE="$HOME/.config/accessone-human/token"
-access login --human
+synclogin login --human
 ```
 
 Human login stores a short-lived token in an owned regular 0600 file under an
@@ -62,14 +62,14 @@ The release CLI checks at most once a day in the background. Updates come from
 `cli-user`. AccessOne's agent JWT is not that update credential.
 A downloaded version must pass SHA-256 and Ed25519 verification with the pinned
 release key before atomic replacement. Automatic updates never downgrade.
-`dev` builds never self-update. `access update --rollback` explicitly restores
+`dev` builds never self-update. `synclogin update --rollback` explicitly restores
 an available previous verified binary. Set `ACCESSONE_NO_AUTO_UPDATE=1` to disable background updates. Explicit
-`access update` remains available. Dirty development builds are also excluded.
+`synclogin update` remains available. Dirty development builds are also excluded.
 
 A human explicitly creates the separate update login in their own terminal:
 
 ```sh
-access login --update-only --human
+synclogin login --update-only --human
 ```
 
 This uses PKCE and a loopback callback on `127.0.0.1:18007`. Open its displayed
@@ -86,7 +86,7 @@ occurs. An AccessOne agent JWT cannot replace a clidist token. If no appropriate
 update credential is available, report `auth_required` and relay the human
 update-login command; do not execute that command as an agent.
 
-See `access update --help` for the installed version's options.
+See `synclogin update --help` for the installed version's options.
 
 An existing `~/.claude/skills/access/SKILL.md` with the managed marker is refreshed
 on a subsequent invocation when its embedded contents change. Missing skills and

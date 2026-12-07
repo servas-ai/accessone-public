@@ -3,9 +3,9 @@
 Read the contract and installed commands first:
 
 ```sh
-access version --json
-access guide
-access --help
+synclogin version --json
+synclogin guide
+synclogin --help
 ```
 
 ## Humans
@@ -14,9 +14,9 @@ Use your own computer or OS account. Obtain your tenant and public OIDC client
 configuration from your administrator, as described in [configuration](configuration.md).
 
 ```sh
-access login --human
-access requests
-access show req_FULL_REQUEST_ID
+synclogin login --human
+synclogin requests
+synclogin show req_FULL_REQUEST_ID
 ```
 
 Open only the link from the login you initiated yourself. The human login can
@@ -24,9 +24,9 @@ approve requests; do not use an agent-relayed human login. Inspect the exact
 request, arguments, tool and tenant before deciding:
 
 ```sh
-access approve req_FULL_REQUEST_ID --for 2h --uses 1
-access deny req_FULL_REQUEST_ID
-access revoke req_FULL_REQUEST_ID
+synclogin approve req_FULL_REQUEST_ID --for 2h --uses 1
+synclogin deny req_FULL_REQUEST_ID
+synclogin revoke req_FULL_REQUEST_ID
 ```
 
 A decision window binds all normalized arguments and lasts at most eight hours.
@@ -38,9 +38,9 @@ operation with the same idempotency key after the human has decided.
 After an operator provisions the protected Linux broker:
 
 ```sh
-access agents enroll --json
-access whoami --json
-access status --json
+synclogin agents enroll --json
+synclogin whoami --json
+synclogin status --json
 ```
 
 Relay the returned verification URL and public code to the sponsoring human.
@@ -50,18 +50,18 @@ A missing broker fails closed; never replace it with a readable private key.
 For a temporary interactive agent session, the separate Device Flow is available:
 
 ```sh
-access login --json
+synclogin login --json
 ```
 
 It exits promptly with `auth_required` and public confirmation fields. After the
 human confirms, repeat the same login command to finish. An agent never starts
-`access login --human` or uses the human's stored token.
+`synclogin login --human` or uses the human's stored token.
 
 ```sh
-access wait req_FULL_REQUEST_ID --json
-access quota show tenant/tnt_YOUR_TENANT tool.resource.measure --json
-access sdk pull --json
-access sdk run -- node script.mjs
+synclogin wait req_FULL_REQUEST_ID --json
+synclogin quota show tenant/tnt_YOUR_TENANT tool.resource.measure --json
+synclogin sdk pull --json
+synclogin sdk run -- node script.mjs
 ```
 
 `wait` reads a request; it executes nothing. `quota show` lets an agent inspect
@@ -71,19 +71,19 @@ scripts remain subject to the same tool checks and human approval gates.
 ## Administration
 
 The human administrator can manage reviewed capabilities, tenant/team membership
-and quotas with `access caps`, `tenants`, `teams`, `members`, `quota`, `secrets`
+and quotas with `synclogin caps`, `tenants`, `teams`, `members`, `quota`, `secrets`
 and `clients`. Read each command's `--help`; visibility and mutation authority are
 checked by the server. Agents relay human administration commands to the human.
 Never place secret values in command-line arguments.
 
 See [applications](apps.md) for the human-only app register introduced in the
-prepared v0.2.0 candidate, including exact callback review and import limits.
+prepared v0.10.1 candidate, including exact callback review and import limits.
 
 ## Updates
 
 ```sh
-access update
-access update --rollback
+synclogin update
+synclogin update --rollback
 ```
 
 The updater checks release integrity before replacement and does not automatically

@@ -29,13 +29,13 @@ export LC_ALL
 
 # Raw Ed25519 release key, pinned from internal/selfupdate/release-key.pub.
 RELEASE_KEY='fUyxc9eOwrlMrsEPHYTcYJoVTE8b/Lxj4B4I8lfEk/E='
-VERSION=${ACCESS_VERSION:-v0.1.0}
+VERSION=${ACCESS_VERSION:-v0.10.1}
 BIN_DIR=
 REPLACE=0
 TEMP_DIR=
 STAGED=
 
-die() { printf 'access installer: %s\n' "$*" >&2; exit 1; }
+die() { printf 'synclogin installer: %s\n' "$*" >&2; exit 1; }
 usage() {
     printf '%s\n' 'Usage: sh install-public.sh --version vX.Y.Z[-pre] [--bin-dir /absolute/path] [--replace]' \
         'Requires curl and OpenSSL 3. Installs only the verified binary; does not run it.'
@@ -73,14 +73,15 @@ case "$BIN_DIR/" in *'/../'*|*'/./'*|*'
 while [ "${BIN_DIR%/}" != "$BIN_DIR" ] && [ "$BIN_DIR" != / ]; do BIN_DIR=${BIN_DIR%/}; done
 [ "$BIN_DIR" != / ] || die 'cannot install into /'
 
-for tool in curl openssl awk uname id ls mkdir mktemp rm cat chmod ln mv wc tr cmp; do
+for tool in curl openssl awk uname id ls mkdir mktemp rm cat chmod ln mv wc tr cmp readlink; do
     command -v "$tool" >/dev/null 2>&1 || die "required tool missing: $tool"
 done
 case "$(openssl version)" in 'OpenSSL 3.'*) ;; *) die 'OpenSSL 3 is required (macOS: put Homebrew openssl@3/bin on PATH)' ;; esac
 case "$(uname -s)" in Linux) OS=linux ;; Darwin) OS=darwin ;; *) die 'supported systems: Linux and macOS' ;; esac
 case "$(uname -m)" in x86_64|amd64) ARCH=amd64 ;; aarch64|arm64) ARCH=arm64 ;; *) die 'supported architectures: amd64 and arm64' ;; esac
 UID_NOW=$(id -u)
-TARGET=$BIN_DIR/access
+TARGET=$BIN_DIR/synclogin
+ALIAS=$BIN_DIR/access
 
 # Check ancestors from / downward. A private user directory protects its
 # descendants; before that point writable ancestors require sticky protection.
@@ -113,7 +114,18 @@ check_path() {
         fi
     fi
 }
+check_alias() {
+    if [ -L "$ALIAS" ]; then
+        [ "$(readlink "$ALIAS")" = synclogin ] || die 'access alias points elsewhere'
+    elif [ -e "$ALIAS" ]; then
+        [ -f "$ALIAS" ] || die 'access alias must be a regular file or the synclogin link'
+        set -- $(ls -ldn "$ALIAS")
+        [ "$3" = "$UID_NOW" ] || die 'existing access must belong to the current user'
+        [ "$REPLACE" -eq 1 ] || die 'access exists; use --replace to migrate it'
+    fi
+}
 check_destination() {
+    check_alias
     PROTECTED=0
     check_path "$BIN_DIR"
     [ ! -L "$TARGET" ] || die 'target must not be a symlink'
@@ -128,7 +140,7 @@ check_destination() {
 }
 check_destination
 TEMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/access-install.XXXXXXXXXX") || die 'cannot create private temporary directory'
-ASSET=access-$OS-$ARCH
+ASSET=synclogin-$OS-$ARCH
 BASE=https://github.com/servas-ai/accessone-public/releases/download/$VERSION
 for name in SHA256SUMS SHA256SUMS.sig VERSION "$ASSET"; do
     curl --disable --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
@@ -174,4 +186,9 @@ else
     rm -f "$STAGED"
 fi
 STAGED=
-printf 'Installed verified access %s to %s (not executed).\n' "$VERSION" "$TARGET"
+# Relative link follows atomic replacements of the primary binary during update.
+ALIAS_STAGE=$(mktemp "$BIN_DIR/.access-alias.XXXXXXXXXX") || die 'cannot stage access alias'
+rm -f "$ALIAS_STAGE"
+ln -s synclogin "$ALIAS_STAGE" || die 'cannot create access alias'
+mv -f "$ALIAS_STAGE" "$ALIAS" || die 'cannot install access alias'
+printf 'Installed verified synclogin %s to %s (not executed).\n' "$VERSION" "$TARGET"

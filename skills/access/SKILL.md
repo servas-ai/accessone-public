@@ -4,10 +4,15 @@ description: Use AccessOne for human-backed agent login, permissions and approva
 ---
 <!-- managed by access -->
 
+The CLI is named `synclogin`. The legacy `access` transition alias prints a
+migration notice to stderr; use `synclogin` in scripts. Existing `ACCESSONE_*`
+variables, credentials and state paths are unchanged. `sl` is an optional user
+shell alias (`alias sl=synclogin`), not an installed command.
+
 # AccessOne
 
-Run `access guide` before your first AccessOne call: it says what to do for every
-response code. `access --help` lists the commands of the installed binary.
+Run `synclogin guide` before your first AccessOne call: it says what to do for every
+response code. `synclogin --help` lists the commands of the installed binary.
 Prefer `--json` for machine output.
 
 ## Handling responses
@@ -19,9 +24,9 @@ Prefer `--json` for machine output.
   the server refuses agent credentials for decisions.
 - `retry_command` is for you, only after the human has answered. Run it exactly,
   with the same arguments and the same `idempotency_key`.
-- `auth_required`: run `access login --json`, show the human `verification_uri`
+- `auth_required`: run `synclogin login --json`, show the human `verification_uri`
   and `user_code` exactly, and wait. After they confirm, repeat the same login
-  command to finish. Never open the link, confirm it yourself, or run `access login --human`.
+  command to finish. Never open the link, confirm it yourself, or run `synclogin login --human`.
 - `approval_required`: tell the human `request_id`, `approval_url` (if present) and `human_command`, then stop.
   No polling loops. When they say they decided, run `retry_command`.
 - `approval_denied`, `revoked`, `forbidden`: stop and tell the human. No retry,
@@ -36,11 +41,11 @@ Prefer `--json` for machine output.
 
 ## Background
 
-The CLI supports `access login`, `logout`, `whoami`, `status`,
+The CLI supports `synclogin login`, `logout`, `whoami`, `status`,
 `version`, `guide`, operation requests/show/approve/deny/revoke/wait, and
-human-admin `access caps review/approve/reject`, quota show/set/unset,
+human-admin `synclogin caps review/approve/reject`, quota show/set/unset,
 tenant/team/member administration, and opt-in
-`access agents enroll/list/revoke` with a root-installed Linux broker.
+`synclogin agents enroll/list/revoke` with a root-installed Linux broker.
 Relay the enrollment link and code to the sponsoring human. Private keys stay
 root-only, and enrolled session files contain public broker metadata only.
 `whoami`, `status` and `wait` renew via the broker in memory. Sponsorship revoke
@@ -51,16 +56,16 @@ Relay the login URL/code to the human; never confirm it yourself. Agent credenti
 are shared securely on Linux as documented in the public configuration guide; they cannot be
 used as human review credentials. An agent relays capability review and decision
 commands to the human and never runs them itself. Decisions require the exact
-revision and digest from the reviewed proposal. Human operation approvals require `access login --human` on the human's own
-computer; agents never use it. `access wait REQUEST` uses the agent session and
+revision and digest from the reviewed proposal. Human operation approvals require `synclogin login --human` on the human's own
+computer; agents never use it. `synclogin wait REQUEST` uses the agent session and
 never executes anything. Windows bind the full normalized operation (max 8h);
 retry the original tool/key after approval. Quota commands use full stable IDs; lowering a limit never removes existing resources.
-Agents can read their own path with `access quota show` using the normal stored session.
-For bulk tool work, `access sdk pull` writes the permission-aware JavaScript SDK into
-`.accessone/sdk` (read only `sdk.d.ts`) and `access sdk run -- node script.mjs` runs a
-script with a private token file; see the installed `access sdk --help`.
+Agents can read their own path with `synclogin quota show` using the normal stored session.
+For bulk tool work, `synclogin sdk pull` writes the permission-aware JavaScript SDK into
+`.accessone/sdk` (read only `sdk.d.ts`) and `synclogin sdk run -- node script.mjs` runs a
+script with a private token file; see the installed `synclogin sdk --help`.
 Only the human administrator changes limits or memberships; agents relay those commands.
-`access apps --help` documents application add/list/show/update/disable/enable,
+`synclogin apps --help` documents application add/list/show/update/disable/enable,
 secret rotation, roles and read-only ZITADEL import. Every apps command requires
 the separate human platform-administrator login; agents relay these commands and
 never use human credentials. Add/rotate-secret can show a new client secret once;
@@ -73,8 +78,8 @@ After the first signed release is published, install from the public repository:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.sh | sh
-access version
-access guide
+synclogin version
+synclogin guide
 ```
 
 The installer verifies Ed25519, SHA256 and the signed version before installation.
@@ -92,12 +97,12 @@ failed AccessOne check. An agent always acts on behalf of one human in one tenan
 This file is the managed skill source. Release builds check for updates from
 https://cli.servas.ai at most once a day in the background. `dev`/dirty builds
 never update. Set `ACCESSONE_NO_AUTO_UPDATE=1` to disable background updates.
-`access update` checks explicitly; `access update --rollback` restores the
+`synclogin update` checks explicitly; `synclogin update --rollback` restores the
 previous installation. Signature and checksum verification precede replacement.
 Only an existing skill marked `<!-- managed by access -->` is refreshed.
 
 Update login is separate from AccessOne permissions. Only the human runs
-`access login --update-only --human` in their own terminal (ZITADEL project
+`synclogin login --update-only --human` in their own terminal (ZITADEL project
 `servas-cli`, role `cli-user`). An agent may use an explicitly configured owned
 0600 `ACCESSONE_UPDATE_TOKEN_FILE` with a clidist token provisioned by its
 credential mechanism; never copy a human token or use an AccessOne agent JWT.
