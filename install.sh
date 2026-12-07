@@ -29,7 +29,7 @@ export LC_ALL
 
 # Raw Ed25519 release key, pinned from internal/selfupdate/release-key.pub.
 RELEASE_KEY='fUyxc9eOwrlMrsEPHYTcYJoVTE8b/Lxj4B4I8lfEk/E='
-VERSION=${ACCESS_VERSION:-v0.10.1}
+VERSION=${ACCESS_VERSION:-v0.11.0}
 BIN_DIR=
 REPLACE=0
 TEMP_DIR=
