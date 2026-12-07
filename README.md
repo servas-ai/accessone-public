@@ -16,7 +16,7 @@ shows identity and access requests, and lets authorized humans decide requests.
 Your account, tenant membership and granted roles determine what you can do.
 Downloading a binary does not grant access.
 
-The current signed release is `v0.10.1`, the first release of the renamed `synclogin` CLI.
+The current signed release is `v0.11.0` (app first-party marker, tenant administration G2–G5). `v0.10.1` was the first release of the renamed `synclogin` CLI.
 Upgrading from an `access` release (v0.9.x or older): see [installation](docs/installation.md#upgrading-from-access).
 
 The CLI is named `synclogin`. The legacy `access` transition alias prints a
@@ -29,14 +29,14 @@ shell alias (`alias sl=synclogin`), not an installed command.
 Linux and macOS:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.sh | sh -s -- --version v0.10.1
+curl -fsSL https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.sh | sh -s -- --version v0.11.0
 synclogin version
 ```
 
 Windows PowerShell:
 
 ```powershell
-$env:ACCESS_VERSION = 'v0.10.1'
+$env:ACCESS_VERSION = 'v0.11.0'
 irm https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.ps1 | iex
 synclogin version
 ```

@@ -6,7 +6,7 @@
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'
     $ReleaseKey = 'fUyxc9eOwrlMrsEPHYTcYJoVTE8b/Lxj4B4I8lfEk/E='
-    $Version = if ($env:ACCESS_VERSION) { $env:ACCESS_VERSION } else { 'v0.10.1' }
+    $Version = if ($env:ACCESS_VERSION) { $env:ACCESS_VERSION } else { 'v0.11.0' }
     if ($Version -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$') { throw 'synclogin installer: invalid version' }
     if (-not [Environment]::Is64BitOperatingSystem) { throw 'synclogin installer: Windows x64 is required' }
     $OpenSSL = (Get-Command openssl -CommandType Application -ErrorAction Stop).Source
