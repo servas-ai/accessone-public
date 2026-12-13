@@ -16,27 +16,29 @@ shows identity and access requests, and lets authorized humans decide requests.
 Your account, tenant membership and granted roles determine what you can do.
 Downloading a binary does not grant access.
 
-The current signed release is `v0.11.0` (app first-party marker, tenant administration G2–G5). `v0.10.1` was the first release of the renamed `synclogin` CLI.
+The current signed release is `v0.15.0`. On Linux it installs the program `sl`; `synclogin` and `access` stay available and run the same installation. `v0.10.1` was the first release of the renamed `synclogin` CLI.
 Upgrading from an `access` release (v0.9.x or older): see [installation](docs/installation.md#upgrading-from-access).
 
-The CLI is named `synclogin`. The legacy `access` transition alias prints a
-migration notice to stderr; use `synclogin` in scripts. Existing `ACCESSONE_*`
-variables, credentials and state paths are unchanged. `sl` is an optional user
-shell alias (`alias sl=synclogin`), not an installed command.
+On Linux the CLI is `sl`. `synclogin` and `access` point to the same
+installation, so existing scripts keep working. The installer never replaces a
+different program named `sl` (for example Debian's `sl` package): if one comes
+first in your `PATH`, keep using `synclogin`, and the CLI prints `synclogin` in
+its hints. On macOS and Windows the command stays `synclogin` for now. Existing
+`ACCESSONE_*` variables, credentials and state paths are unchanged.
 
 ## Install from your terminal
 
 Linux and macOS:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.sh | sh -s -- --version v0.11.0
-synclogin version
+curl -fsSL https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.sh | sh -s -- --version v0.15.0
+sl version   # or: synclogin version
 ```
 
 Windows PowerShell:
 
 ```powershell
-$env:ACCESS_VERSION = 'v0.11.0'
+$env:ACCESS_VERSION = 'v0.15.0'
 irm https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.ps1 | iex
 synclogin version
 ```

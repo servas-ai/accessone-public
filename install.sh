@@ -29,18 +29,21 @@ export LC_ALL
 
 # Raw Ed25519 release key, pinned from internal/selfupdate/release-key.pub.
 RELEASE_KEY='fUyxc9eOwrlMrsEPHYTcYJoVTE8b/Lxj4B4I8lfEk/E='
-VERSION=${ACCESS_VERSION:-v0.11.0}
+VERSION=${ACCESS_VERSION:-v0.10.1}
 BIN_DIR=
 REPLACE=0
+REQUIRE_SL=0
 TEMP_DIR=
 STAGED=
+STAGE_DIR=
 
 die() { printf 'synclogin installer: %s\n' "$*" >&2; exit 1; }
 usage() {
-    printf '%s\n' 'Usage: sh install-public.sh --version vX.Y.Z[-pre] [--bin-dir /absolute/path] [--replace]' \
+    printf '%s\n' 'Usage: sh install-public.sh --version vX.Y.Z[-pre] [--bin-dir /absolute/path] [--replace] [--require-sl]' \
         'Requires curl and OpenSSL 3. Installs only the verified binary; does not run it.'
 }
 cleanup() {
+    [ -z "$STAGE_DIR" ] || rm -rf "$STAGE_DIR"
     [ -z "$STAGED" ] || rm -f "$STAGED"
     [ -z "$TEMP_DIR" ] || rm -rf "$TEMP_DIR"
     :
@@ -56,6 +59,7 @@ while [ "$#" -gt 0 ]; do
         --bin-dir)
             if [ "$#" -lt 2 ] || [ -n "$BIN_DIR" ]; then die '--bin-dir needs one value'; fi
             BIN_DIR=$2; shift 2 ;;
+        --require-sl) [ "$REQUIRE_SL" -eq 0 ] || die 'duplicate --require-sl'; REQUIRE_SL=1; shift ;;
         --replace) [ "$REPLACE" -eq 0 ] || die 'duplicate --replace'; REPLACE=1; shift ;;
         -h|--help) usage; exit 0 ;;
         *) die "unknown argument: $1" ;;
@@ -138,14 +142,16 @@ check_destination() {
         [ "$REPLACE" -eq 1 ] || die 'target already exists; use --replace with the explicitly selected version'
     fi
 }
-check_destination
+[ "$OS" = linux ] || check_destination
 TEMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/access-install.XXXXXXXXXX") || die 'cannot create private temporary directory'
 ASSET=synclogin-$OS-$ARCH
 BASE=https://github.com/servas-ai/accessone-public/releases/download/$VERSION
-for name in SHA256SUMS SHA256SUMS.sig VERSION "$ASSET"; do
+download() {
+    name=$1
     curl --disable --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
         --output "$TEMP_DIR/$name" -- "$BASE/$name" || die "download failed: $name"
-done
+}
+for name in SHA256SUMS SHA256SUMS.sig VERSION; do download "$name"; done
 
 # SPKI DER prefix for an Ed25519 raw 32-byte public key.
 printf '\060\052\060\005\006\003\053\145\160\003\041\000' >"$TEMP_DIR/key.der"
@@ -155,7 +161,7 @@ openssl base64 -d -A -in "$TEMP_DIR/SHA256SUMS.sig" -out "$TEMP_DIR/signature.ra
 openssl pkeyutl -verify -pubin -keyform DER -inkey "$TEMP_DIR/key.der" -rawin \
     -in "$TEMP_DIR/SHA256SUMS" -sigfile "$TEMP_DIR/signature.raw" >/dev/null 2>&1 || die 'release signature verification failed'
 
-verify_file() {
+lookup_hash() {
     EXPECTED=$(awk -v name="$1" '
         $2 == name || $2 == "*" name {
             count++
@@ -164,6 +170,9 @@ verify_file() {
         }
         END { if (count != 1 || bad) exit 1; print digest }
     ' "$TEMP_DIR/SHA256SUMS") || die "manifest requires exactly one valid entry for $1"
+}
+verify_file() {
+    lookup_hash "$1"
     ACTUAL=$(openssl dgst -sha256 -r "$TEMP_DIR/$1") || die "cannot calculate checksum: $1"
     ACTUAL=${ACTUAL%% *}
     [ "$EXPECTED" = "$ACTUAL" ] || die "checksum mismatch: $1"
@@ -171,7 +180,197 @@ verify_file() {
 verify_file VERSION
 printf '%s\n' "$VERSION" >"$TEMP_DIR/requested-version"
 cmp -s "$TEMP_DIR/VERSION" "$TEMP_DIR/requested-version" || die 'signed VERSION does not match the requested version exactly'
+# Old releases have just the legacy asset. For a bridge release, verify both
+# manifest entries but download the binary only once.
+HAS_SL=0
+if [ "$OS" = linux ] && awk -v n="sl-$OS-$ARCH" '
+    $2 == n || $2 == "*" n { found=1 } END { exit !found }
+' "$TEMP_DIR/SHA256SUMS"; then
+    lookup_hash "$ASSET"
+    LEGACY_HASH=$EXPECTED
+    ASSET=sl-$OS-$ARCH
+    HAS_SL=1
+fi
+download "$ASSET"
 verify_file "$ASSET"
+if [ "$HAS_SL" -eq 1 ] && [ "$LEGACY_HASH" != "$ACTUAL" ]; then die 'signed sl and synclogin assets differ'; fi
+
+if [ "$OS" = linux ]; then
+    for tool in grep sed flock; do
+        command -v "$tool" >/dev/null 2>&1 || die "required tool missing: $tool"
+    done
+    case "$BIN_DIR" in *:*) die 'bin directory cannot contain a PATH separator' ;; esac
+    case ${XDG_STATE_HOME:-} in
+        /*) STATE_DIR=$XDG_STATE_HOME/access ;;
+        *) STATE_DIR=${HOME:?}/.local/state/access ;;
+    esac
+    case "$STATE_DIR/" in *'//'*|*'/../'*|*'/./'*|*'
+'*) die 'invalid state directory' ;; esac
+
+    check_state() (
+        BIN_DIR=$STATE_DIR
+        PROTECTED=0
+        check_path "$BIN_DIR"
+        if [ -d "$STATE_DIR" ]; then
+            set -- $(ls -ldn "$STATE_DIR")
+            case "$1" in ????------*) ;; *) die 'update state directory must be private' ;; esac
+        fi
+        for record in "$STATE_DIR/install.json" "$STATE_DIR/update.json" "$STATE_DIR/update.lock"; do
+            [ ! -L "$record" ] || die 'symlink in install state'
+            [ -e "$record" ] || continue
+            [ -f "$record" ] || die 'invalid install state file'
+            set -- $(ls -ldn "$record")
+            [ "$3" = "$UID_NOW" ] || die 'install state must belong to the current user'
+            case "$1" in ????------*) ;; *) die 'install state must be private' ;; esac
+        done
+    )
+    check_state
+
+    # A public marker can also occur in a script or another tool. Require
+    # the exact signed payload or a digest recorded by our private state.
+    # The payload match also makes a partially committed install retryable.
+    is_ours() {
+        [ ! -L "$1" ] && [ -f "$1" ] || return 1
+        hash=$(openssl dgst -sha256 -r <"$1") || return 1
+        hash=${hash%% *}
+        [ "$hash" != "$ACTUAL" ] || return 0
+        if [ -f "$STATE_DIR/install.json" ] &&
+           [ "$(cat "$STATE_DIR/install.json")" = "{\"sha256\":\"$hash\"}" ]; then return 0; fi
+        # update.json is compact JSON from selfupdate.writeState. Match only
+        # a complete digest field, including a verified previous generation.
+        [ -f "$STATE_DIR/update.json" ] &&
+            grep -Eq '"(installed|previous)_sha256":"'"$hash"'"' "$STATE_DIR/update.json"
+    }
+    # Keep positional parameters, whitespace and empty PATH components intact.
+    # Only use a different installation directory if it is trusted and below HOME.
+    choose_destination() {
+        REQUESTED_BIN=$BIN_DIR
+        USE_SL=$HAS_SL
+        REASON= FOREIGN= CANDIDATE= FOUND_BIN=0
+        if [ -e "$BIN_DIR/sl" ] || [ -L "$BIN_DIR/sl" ]; then
+            if ! is_ours "$BIN_DIR/sl"; then USE_SL=0; REASON=target; return; fi
+        fi
+        remaining=$PATH:
+        while [ -n "$remaining" ]; do
+            path=${remaining%%:*}
+            remaining=${remaining#*:}
+            path=${path:-.}
+            while [ "${path%/}" != "$path" ] && [ "$path" != / ]; do path=${path%/}; done
+            [ "$path" != "$BIN_DIR" ] || FOUND_BIN=1
+            if [ -x "$path/sl" ] && [ -f "$path/sl" ] && ! is_ours "$path/sl"; then
+                FOREIGN=$path/sl
+                break
+            fi
+            case "$path/" in *'/../'*|*'/./'*|*'//'*|*'
+'*) continue ;; esac
+            case "$path/" in "$HOME"/*/)
+                if [ -z "$CANDIDATE" ] && [ -d "$path" ] &&
+                    ( BIN_DIR=$path; PROTECTED=0; check_path "$BIN_DIR" ) 2>/dev/null &&
+                    { [ ! -e "$path/sl" ] && [ ! -L "$path/sl" ] || is_ours "$path/sl"; }; then
+                    CANDIDATE=$path
+                fi ;;
+            esac
+        done
+        if [ "$USE_SL" -eq 1 ] && [ -n "$FOREIGN" ] && [ "$FOUND_BIN" -eq 0 ]; then
+            if [ -n "$CANDIDATE" ]; then BIN_DIR=$CANDIDATE; else USE_SL=0; REASON=path; fi
+        fi
+    }
+    choose_destination
+    if [ "$USE_SL" -eq 0 ] && [ "$REQUIRE_SL" -eq 1 ]; then
+        printf 'Cannot install sl safely (%s). No files changed.\n' "${FOREIGN:-$BIN_DIR/sl}" >&2
+        exit 3
+    fi
+
+    check_linux_destination() {
+        PROTECTED=0
+        check_path "$BIN_DIR"
+        if [ "$USE_SL" -eq 0 ]; then
+            TARGET=$BIN_DIR/synclogin
+            ALIAS=$BIN_DIR/access
+            check_destination
+            return
+        fi
+        TARGET=$BIN_DIR/sl
+        # --replace applies only to the old client names, never a foreign sl.
+        if [ -e "$TARGET" ] || [ -L "$TARGET" ]; then
+            is_ours "$TARGET" || die 'sl appeared or is foreign'
+            set -- $(ls -ldn "$TARGET")
+            [ "$3" = "$UID_NOW" ] || die 'sl must belong to the current user'
+        fi
+        for name in synclogin access; do
+            path=$BIN_DIR/$name
+            if [ -L "$path" ]; then
+                link=$(readlink "$path")
+                case "$name:$link" in
+                    synclogin:sl|access:sl|access:synclogin) ;;
+                    *) die "$name alias points elsewhere" ;;
+                esac
+            elif [ -e "$path" ]; then
+                [ -f "$path" ] || die "$name must be a regular file or expected link"
+                set -- $(ls -ldn "$path")
+                [ "$3" = "$UID_NOW" ] || die "$name must belong to the current user"
+                [ "$REPLACE" -eq 1 ] || is_ours "$path" || die "$name exists; use --replace to migrate it"
+            fi
+        done
+    }
+    check_linux_destination
+    mkdir -p "$BIN_DIR" "$STATE_DIR" || die 'cannot create install directories'
+    check_state
+    exec 9<>"$STATE_DIR/update.lock"
+    flock -w 30 9 || die 'another update is in progress'
+    check_linux_destination
+    STAGE_DIR=$(mktemp -d "$BIN_DIR/.access-install.XXXXXXXXXX") || die 'cannot stage installation'
+    cat "$TEMP_DIR/$ASSET" >"$STAGE_DIR/client" || die 'cannot stage binary'
+    chmod 755 "$STAGE_DIR/client"
+    primary=${TARGET##*/}
+    ln -s "$primary" "$STAGE_DIR/access"
+    if [ "$USE_SL" -eq 1 ]; then ln -s sl "$STAGE_DIR/synclogin"; fi
+    STAGED=$(mktemp "$STATE_DIR/.install.XXXXXXXXXX") || die 'cannot stage install record'
+    printf '{"sha256":"%s"}\n' "$ACTUAL" >"$STAGED"
+    chmod 600 "$STAGED"
+    # An explicit manual migration can replace an unmarked old client.
+    # Preserve it privately, but never trust it as a signed updater backup.
+    if [ "$USE_SL" -eq 1 ] && [ ! -L "$BIN_DIR/synclogin" ] && [ -f "$BIN_DIR/synclogin" ]; then
+        rescue=$(mktemp -d "$BIN_DIR/.access-previous.XXXXXXXXXX") || die 'cannot reserve recovery directory'
+        ln -T "$BIN_DIR/synclogin" "$rescue/synclogin" || die 'cannot preserve previous client'
+        printf 'Previous client saved for manual recovery at %s/synclogin\n' "$rescue"
+    fi
+    if [ -e "$TARGET" ] || [ -L "$TARGET" ]; then
+        check_linux_destination
+        mv -fT "$STAGE_DIR/client" "$TARGET" || die 'cannot replace binary'
+    else
+        ln -T "$STAGE_DIR/client" "$TARGET" || die 'target appeared during installation; nothing replaced'
+    fi
+    if [ "$USE_SL" -eq 1 ]; then mv -fT "$STAGE_DIR/synclogin" "$BIN_DIR/synclogin"; fi
+    mv -fT "$STAGE_DIR/access" "$BIN_DIR/access"
+    mv -fT "$STAGED" "$STATE_DIR/install.json"
+    STAGED=
+
+    print_path() {
+        quoted=$(printf '%s' "$BIN_DIR" | sed "s/'/'\\\\''/g")
+        printf "export PATH='%s':%s\n" "$quoted" '"$PATH"'
+    }
+    printf 'Installed verified %s to %s (not executed).\n' "$VERSION" "$TARGET"
+    if [ "$USE_SL" -eq 1 ]; then
+        if [ -n "$FOREIGN" ]; then
+            printf 'sl in %s now comes before %s. It was not changed. Run it by full path if needed.\n' "$BIN_DIR" "$FOREIGN"
+        fi
+        case :$PATH: in *:"$BIN_DIR":*) ;; *) printf 'For this shell, run\n'; print_path ;; esac
+    elif [ "$REASON" = target ]; then
+        printf 'A different program named sl exists at %s/sl. It was not replaced. Use synclogin, or choose --bin-dir.\n' "$REQUESTED_BIN"
+    elif [ "$REASON" = path ]; then
+        printf 'A different program named sl comes first at %s. Use %s. To install sl, put this directory first and rerun the installer.\n' "$FOREIGN" "$TARGET"
+        print_path
+    else
+        printf 'This release has no sl asset. Use %s.\n' "$TARGET"
+    fi
+    if [ "$HAS_SL" -eq 1 ]; then
+        printf 'For updates, a human can run %s setup --human\n' "$primary"
+    else
+        printf 'For updates, a human can run %s login --update-only --human\n' "$primary"
+    fi
+    exit 0
+fi
 
 mkdir -p "$BIN_DIR" || die 'cannot create bin directory'
 check_destination
