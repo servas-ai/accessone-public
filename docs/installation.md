@@ -1,13 +1,17 @@
 # Installation
 
-On Linux the CLI is `sl`. `synclogin` and `access` point to the same
+On Linux and macOS the CLI is `sl`. `synclogin` and `access` point to the same
 installation, so existing scripts keep working. The installer never replaces a
 different program named `sl` (for example Debian's `sl` package): if one comes
 first in your `PATH`, keep using `synclogin`, and the CLI prints `synclogin` in
-its hints. On macOS and Windows the command stays `synclogin` for now. Existing
+its hints. On Windows the command stays `synclogin` for now. Existing
 `ACCESSONE_*` variables, credentials and state paths are unchanged.
 
-`v0.15.0` is the first release that installs `sl` on Linux. `v0.10.1` was the first signed `synclogin` release. Do not run unsigned draft binaries.
+On macOS the installer verifies the signature with OpenSSL 3. The system
+`openssl` (LibreSSL) cannot do that: install it once with `brew install openssl@3`;
+the installer finds Homebrew's copy by itself.
+
+`v0.16.0` is the first release that installs `sl` on macOS, `v0.15.0` the first on Linux. `v0.10.1` was the first signed `synclogin` release. Do not run unsigned draft binaries.
 
 ## Upgrading from access
 

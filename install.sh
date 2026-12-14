@@ -80,9 +80,33 @@ while [ "${BIN_DIR%/}" != "$BIN_DIR" ] && [ "$BIN_DIR" != / ]; do BIN_DIR=${BIN_
 for tool in curl openssl awk uname id ls mkdir mktemp rm cat chmod ln mv wc tr cmp readlink; do
     command -v "$tool" >/dev/null 2>&1 || die "required tool missing: $tool"
 done
-case "$(openssl version)" in 'OpenSSL 3.'*) ;; *) die 'OpenSSL 3 is required (macOS: put Homebrew openssl@3/bin on PATH)' ;; esac
 case "$(uname -s)" in Linux) OS=linux ;; Darwin) OS=darwin ;; *) die 'supported systems: Linux and macOS' ;; esac
 case "$(uname -m)" in x86_64|amd64) ARCH=amd64 ;; aarch64|arm64) ARCH=arm64 ;; *) die 'supported architectures: amd64 and arm64' ;; esac
+if [ "$OS" = darwin ] && [ "$ARCH" = amd64 ]; then
+    # A terminal running under Rosetta reports x86_64 on Apple silicon.
+    # Prefer the native asset there. Intel Macs have no such sysctl key.
+    SYSCTL=$(command -v sysctl 2>/dev/null) || SYSCTL=/usr/sbin/sysctl
+    if [ -x "$SYSCTL" ] && [ "$("$SYSCTL" -n hw.optional.arm64 2>/dev/null)" = 1 ]; then ARCH=arm64; fi
+fi
+# macOS ships LibreSSL as /usr/bin/openssl, which cannot verify the signature.
+# Homebrew's keg-only openssl@3 is not on PATH by default. Look only at its
+# two fixed prefixes, and only use a file that no group or other can modify.
+# That is the same trust the user already gave Homebrew, not more than a PATH lookup.
+openssl_is_3() { case "$("$1" version 2>/dev/null)" in 'OpenSSL 3.'*) return 0 ;; esac; return 1; }
+OPENSSL=openssl
+if ! openssl_is_3 openssl; then
+    if [ "$OS" = darwin ]; then
+        for candidate in /opt/homebrew/opt/openssl@3/bin/openssl /usr/local/opt/openssl@3/bin/openssl; do
+            [ -f "$candidate" ] && [ -x "$candidate" ] || continue
+            # shellcheck disable=SC2046
+            set -- $(ls -lLn "$candidate")
+            case "$1" in ?????w????*|????????w?*) continue ;; esac
+            if openssl_is_3 "$candidate"; then OPENSSL=$candidate; break; fi
+        done
+    fi
+    [ "$OPENSSL" != openssl ] || die 'OpenSSL 3 is required (macOS: brew install openssl@3, or put its bin directory on PATH)'
+    openssl() { "$OPENSSL" "$@"; }
+fi
 UID_NOW=$(id -u)
 TARGET=$BIN_DIR/synclogin
 ALIAS=$BIN_DIR/access
@@ -142,7 +166,6 @@ check_destination() {
         [ "$REPLACE" -eq 1 ] || die 'target already exists; use --replace with the explicitly selected version'
     fi
 }
-[ "$OS" = linux ] || check_destination
 TEMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/access-install.XXXXXXXXXX") || die 'cannot create private temporary directory'
 ASSET=synclogin-$OS-$ARCH
 BASE=https://github.com/servas-ai/accessone-public/releases/download/$VERSION
@@ -183,7 +206,7 @@ cmp -s "$TEMP_DIR/VERSION" "$TEMP_DIR/requested-version" || die 'signed VERSION 
 # Old releases have just the legacy asset. For a bridge release, verify both
 # manifest entries but download the binary only once.
 HAS_SL=0
-if [ "$OS" = linux ] && awk -v n="sl-$OS-$ARCH" '
+if awk -v n="sl-$OS-$ARCH" '
     $2 == n || $2 == "*" n { found=1 } END { exit !found }
 ' "$TEMP_DIR/SHA256SUMS"; then
     lookup_hash "$ASSET"
@@ -195,10 +218,27 @@ download "$ASSET"
 verify_file "$ASSET"
 if [ "$HAS_SL" -eq 1 ] && [ "$LEGACY_HASH" != "$ACTUAL" ]; then die 'signed sl and synclogin assets differ'; fi
 
-if [ "$OS" = linux ]; then
-    for tool in grep sed flock; do
+# Linux and macOS share one installer. BSD userland lacks flock, ln -T and
+# mv -T, so those three are replaced below by checked equivalents.
+if :; then
+    if [ "$OS" = linux ]; then LOCK_TOOL=flock; else LOCK_TOOL=perl; fi
+    for tool in grep sed "$LOCK_TOOL"; do
         command -v "$tool" >/dev/null 2>&1 || die "required tool missing: $tool"
     done
+    if [ "$OS" = linux ]; then
+        link_new() { ln -T "$1" "$2"; }
+        move_over() { mv -fT "$1" "$2"; }
+        lock_state() { flock -w 30 9; }
+    else
+        # Destinations were checked to be absent or non-directories.
+        link_new() { [ ! -e "$2" ] && [ ! -L "$2" ] && ln "$1" "$2"; }
+        move_over() { [ ! -d "$2" ] && mv -f "$1" "$2"; }
+        # Same open file description as the shell's fd 9, so the lock lives
+        # on after perl exits and excludes the updater's flock(2) as well.
+        lock_state() {
+            perl -MFcntl=:flock -e 'open(my $f, "<&=", 9) or exit 2; for (1 .. 30) { exit 0 if flock($f, LOCK_EX | LOCK_NB); sleep 1 } exit 1'
+        }
+    fi
     case "$BIN_DIR" in *:*) die 'bin directory cannot contain a PATH separator' ;; esac
     case ${XDG_STATE_HOME:-} in
         /*) STATE_DIR=$XDG_STATE_HOME/access ;;
@@ -317,7 +357,7 @@ if [ "$OS" = linux ]; then
     mkdir -p "$BIN_DIR" "$STATE_DIR" || die 'cannot create install directories'
     check_state
     exec 9<>"$STATE_DIR/update.lock"
-    flock -w 30 9 || die 'another update is in progress'
+    lock_state || die 'another update is in progress'
     check_linux_destination
     STAGE_DIR=$(mktemp -d "$BIN_DIR/.access-install.XXXXXXXXXX") || die 'cannot stage installation'
     cat "$TEMP_DIR/$ASSET" >"$STAGE_DIR/client" || die 'cannot stage binary'
@@ -332,18 +372,18 @@ if [ "$OS" = linux ]; then
     # Preserve it privately, but never trust it as a signed updater backup.
     if [ "$USE_SL" -eq 1 ] && [ ! -L "$BIN_DIR/synclogin" ] && [ -f "$BIN_DIR/synclogin" ]; then
         rescue=$(mktemp -d "$BIN_DIR/.access-previous.XXXXXXXXXX") || die 'cannot reserve recovery directory'
-        ln -T "$BIN_DIR/synclogin" "$rescue/synclogin" || die 'cannot preserve previous client'
+        link_new "$BIN_DIR/synclogin" "$rescue/synclogin" || die 'cannot preserve previous client'
         printf 'Previous client saved for manual recovery at %s/synclogin\n' "$rescue"
     fi
     if [ -e "$TARGET" ] || [ -L "$TARGET" ]; then
         check_linux_destination
-        mv -fT "$STAGE_DIR/client" "$TARGET" || die 'cannot replace binary'
+        move_over "$STAGE_DIR/client" "$TARGET" || die 'cannot replace binary'
     else
-        ln -T "$STAGE_DIR/client" "$TARGET" || die 'target appeared during installation; nothing replaced'
+        link_new "$STAGE_DIR/client" "$TARGET" || die 'target appeared during installation; nothing replaced'
     fi
-    if [ "$USE_SL" -eq 1 ]; then mv -fT "$STAGE_DIR/synclogin" "$BIN_DIR/synclogin"; fi
-    mv -fT "$STAGE_DIR/access" "$BIN_DIR/access"
-    mv -fT "$STAGED" "$STATE_DIR/install.json"
+    if [ "$USE_SL" -eq 1 ]; then move_over "$STAGE_DIR/synclogin" "$BIN_DIR/synclogin" || die 'cannot install synclogin'; fi
+    move_over "$STAGE_DIR/access" "$BIN_DIR/access" || die 'cannot install access'
+    move_over "$STAGED" "$STATE_DIR/install.json" || die 'cannot record installation'
     STAGED=
 
     print_path() {
@@ -372,22 +412,3 @@ if [ "$OS" = linux ]; then
     exit 0
 fi
 
-mkdir -p "$BIN_DIR" || die 'cannot create bin directory'
-check_destination
-STAGED=$(mktemp "$BIN_DIR/.access-install.XXXXXXXXXX") || die 'cannot stage binary'
-cat "$TEMP_DIR/$ASSET" >"$STAGED" || die 'cannot write staged binary'
-chmod 755 "$STAGED"
-if [ "$REPLACE" -eq 1 ]; then
-    mv -f "$STAGED" "$TARGET" || die 'cannot replace binary'
-else
-    # A hard link creates the final name atomically and refuses an existing name.
-    ln "$STAGED" "$TARGET" || die 'target appeared during installation; nothing replaced'
-    rm -f "$STAGED"
-fi
-STAGED=
-# Relative link follows atomic replacements of the primary binary during update.
-ALIAS_STAGE=$(mktemp "$BIN_DIR/.access-alias.XXXXXXXXXX") || die 'cannot stage access alias'
-rm -f "$ALIAS_STAGE"
-ln -s synclogin "$ALIAS_STAGE" || die 'cannot create access alias'
-mv -f "$ALIAS_STAGE" "$ALIAS" || die 'cannot install access alias'
-printf 'Installed verified synclogin %s to %s (not executed).\n' "$VERSION" "$TARGET"

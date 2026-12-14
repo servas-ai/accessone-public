@@ -16,29 +16,33 @@ shows identity and access requests, and lets authorized humans decide requests.
 Your account, tenant membership and granted roles determine what you can do.
 Downloading a binary does not grant access.
 
-The current signed release is `v0.15.0`. On Linux it installs the program `sl`; `synclogin` and `access` stay available and run the same installation. `v0.10.1` was the first release of the renamed `synclogin` CLI.
+The current signed release is `v0.16.0`. On Linux and macOS it installs the program `sl`; `synclogin` and `access` stay available and run the same installation. `v0.10.1` was the first release of the renamed `synclogin` CLI.
 Upgrading from an `access` release (v0.9.x or older): see [installation](docs/installation.md#upgrading-from-access).
 
-On Linux the CLI is `sl`. `synclogin` and `access` point to the same
+On Linux and macOS the CLI is `sl`. `synclogin` and `access` point to the same
 installation, so existing scripts keep working. The installer never replaces a
 different program named `sl` (for example Debian's `sl` package): if one comes
 first in your `PATH`, keep using `synclogin`, and the CLI prints `synclogin` in
-its hints. On macOS and Windows the command stays `synclogin` for now. Existing
+its hints. On Windows the command stays `synclogin` for now. Existing
 `ACCESSONE_*` variables, credentials and state paths are unchanged.
+
+On macOS the installer verifies the signature with OpenSSL 3. The system
+`openssl` (LibreSSL) cannot do that: install it once with `brew install openssl@3`;
+the installer finds Homebrew's copy by itself.
 
 ## Install from your terminal
 
 Linux and macOS:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.sh | sh -s -- --version v0.15.0
+curl -fsSL https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.sh | sh -s -- --version v0.16.0
 sl version   # or: synclogin version
 ```
 
 Windows PowerShell:
 
 ```powershell
-$env:ACCESS_VERSION = 'v0.15.0'
+$env:ACCESS_VERSION = 'v0.16.0'
 irm https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.ps1 | iex
 synclogin version
 ```
