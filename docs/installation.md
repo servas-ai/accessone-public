@@ -4,7 +4,9 @@ On Linux and macOS the CLI is `sl`. `synclogin` and `access` point to the same
 installation, so existing scripts keep working. The installer never replaces a
 different program named `sl` (for example Debian's `sl` package): if one comes
 first in your `PATH`, keep using `synclogin`, and the CLI prints `synclogin` in
-its hints. On Windows the command stays `synclogin` for now. Existing
+its hints. On Windows the CLI is `sl.exe` as well (since v0.17.0), with
+`synclogin.exe` and `access.exe` as hard links to it; in PowerShell type
+`sl.exe`, because plain `sl` is PowerShell's `Set-Location` alias. Existing
 `ACCESSONE_*` variables, credentials and state paths are unchanged.
 
 On macOS the installer verifies the signature with OpenSSL 3. The system
@@ -41,7 +43,7 @@ On Windows the installer requires OpenSSL 3 on `PATH` (for example the
 | Linux | ARM64 | `synclogin-linux-arm64` |
 | macOS | Intel | `synclogin-darwin-amd64` |
 | macOS | Apple silicon | `synclogin-darwin-arm64` |
-| Windows | x86-64 | `synclogin-windows-amd64.exe` |
+| Windows | x86-64 | `sl-windows-amd64.exe` (identical copy `synclogin-windows-amd64.exe`) |
 
 A binary being available for a platform does not establish that every feature is
 supported there. Protected unattended enrollment requires the separately installed
@@ -66,18 +68,20 @@ On Windows PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.ps1 | iex
-synclogin version
+sl.exe version   # or: synclogin version
 ```
 
 The expected initial version is `v0.10.1`. POSIX options include `--version`,
 `--bin-dir` and explicit `--replace`; `ACCESS_VERSION` may select the version.
 For PowerShell, use `ACCESS_VERSION`, `ACCESS_INSTALL_DIR` and explicit
 `ACCESS_REPLACE=1`. The default Windows location is
-`%LOCALAPPDATA%\Programs\access\synclogin.exe`; reopen the terminal for PATH.
+`%LOCALAPPDATA%\Programs\access\sl.exe`; reopen the terminal for PATH.
 Linux/macOS install `~/.local/bin/synclogin` and create an `access` symlink.
-Windows keeps `Programs\access` as its default directory and creates `access.exe`
-as a hardlink to `synclogin.exe`; Developer Mode and extra link privileges are
-not required.
+Windows keeps `Programs\access` as its default directory and installs `sl.exe`
+with `synclogin.exe` and `access.exe` as hard links to it (releases before v0.17.0:
+`synclogin.exe` and `access.exe`). An existing `synclogin.exe` installation gains
+`sl.exe` on its first start after the automatic update. A different program named
+`sl.exe` is never replaced. Developer Mode and extra link privileges are not required.
 Existing targets are never overwritten without the replacement option.
 The installers do not execute the downloaded binary. Follow the installer output for the
 installation directory and PATH. Review a downloaded installer before executing

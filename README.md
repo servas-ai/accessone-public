@@ -23,7 +23,9 @@ On Linux and macOS the CLI is `sl`. `synclogin` and `access` point to the same
 installation, so existing scripts keep working. The installer never replaces a
 different program named `sl` (for example Debian's `sl` package): if one comes
 first in your `PATH`, keep using `synclogin`, and the CLI prints `synclogin` in
-its hints. On Windows the command stays `synclogin` for now. Existing
+its hints. On Windows the CLI is `sl.exe` as well (since v0.17.0), with
+`synclogin.exe` and `access.exe` as hard links to it; in PowerShell type
+`sl.exe`, because plain `sl` is PowerShell's `Set-Location` alias. Existing
 `ACCESSONE_*` variables, credentials and state paths are unchanged.
 
 On macOS the installer verifies the signature with OpenSSL 3. The system
@@ -35,16 +37,16 @@ the installer finds Homebrew's copy by itself.
 Linux and macOS:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.sh | sh -s -- --version v0.16.0
+curl -fsSL https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.sh | sh -s -- --version v0.17.0
 sl version   # or: synclogin version
 ```
 
 Windows PowerShell:
 
 ```powershell
-$env:ACCESS_VERSION = 'v0.16.0'
+$env:ACCESS_VERSION = 'v0.17.0'
 irm https://raw.githubusercontent.com/servas-ai/accessone-public/main/install.ps1 | iex
-synclogin version
+sl.exe version   # or: synclogin version
 ```
 
 The installers must verify the Ed25519 signature over `SHA256SUMS` and the
